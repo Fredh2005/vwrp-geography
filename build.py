@@ -36,6 +36,12 @@ def median(vals):
     return v[m] if len(v) % 2 else (v[m - 1] + v[m]) / 2
 
 
+def rmedian(vals, nd):
+    """Median rounded to nd places, or None when no usable values exist."""
+    m = median(vals)
+    return None if m is None else round(m, nd)
+
+
 def load_feed():
     """Country-level live figures from the screener's nightly run.
 
@@ -81,9 +87,9 @@ def load_feed():
         if len(hs) >= MIN_N:
             rec.update({
                 "medianPE": round(median(pes), 2) if pes else None,
-                "medianGrowth": round(median([h.get("revGrowth") for h in hs]), 2),
-                "medianReturn1y": round(median([h.get("return1y") for h in hs]), 2),
-                "medianOpportunity": round(median([h.get("opportunity") for h in hs]), 1),
+                "medianGrowth": rmedian([h.get("revGrowth") for h in hs], 2),
+                "medianReturn1y": rmedian([h.get("return1y") for h in hs], 2),
+                "medianOpportunity": rmedian([h.get("opportunity") for h in hs], 1),
             })
         out[region] = rec
     print(f"live feed: {len(holdings)} holdings, {len(out)} countries, "
